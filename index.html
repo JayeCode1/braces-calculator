@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Braces Payment Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #faf7f2;
+    --warm: #f0ebe0;
+    --ink: #1a1612;
+    --muted: #7a6f63;
+    --accent: #c8623a;
+    --accent2: #4a7c6f;
+    --card: #ffffff;
+    --border: #e0d8cc;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .page {
+    max-width: 580px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.4rem;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  header h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  header p {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 300;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.05rem;
+    margin-bottom: 1.25rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+  }
+
+  .field {
+    margin-bottom: 1.1rem;
+  }
+
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-wrap .prefix {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 1rem;
+    pointer-events: none;
+  }
+
+  .input-wrap .suffix {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    background: var(--cream);
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .input-wrap.has-prefix input { padding-left: 2rem; }
+  .input-wrap.has-suffix input { padding-right: 2.8rem; }
+
+  input:focus { border-color: var(--accent); }
+
+  .row-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.6rem 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 0.9rem;
+  }
+
+  .row-total:last-child { border-bottom: none; }
+  .row-total .label { color: var(--muted); }
+  .row-total .val { font-weight: 600; }
+
+  .results {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .result-card {
+    border-radius: 14px;
+    padding: 1.4rem 1.2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-card.upfront {
+    background: linear-gradient(135deg, #3d6b5f 0%, #4a7c6f 100%);
+    color: white;
+  }
+
+  .result-card.monthly {
+    background: linear-gradient(135deg, #b8552f 0%, #c8623a 100%);
+    color: white;
+  }
+
+  .result-card .rc-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.75;
+    margin-bottom: 0.4rem;
+  }
+
+  .result-card .rc-amount {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.9rem;
+    line-height: 1;
+  }
+
+  .result-card .rc-sub {
+    font-size: 0.75rem;
+    opacity: 0.7;
+    margin-top: 0.4rem;
+    line-height: 1.4;
+  }
+
+  .verdict {
+    background: var(--warm);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 1.2rem 1.4rem;
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+  }
+
+  .verdict-icon {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .verdict-text {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .verdict-text strong {
+    display: block;
+    font-size: 0.95rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .savings-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    margin-top: 0.4rem;
+  }
+
+  .monthly-detail {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .monthly-detail span { color: var(--ink); font-weight: 600; }
+
+  .note {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 1.2rem;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Pay Upfront<br>or <em>Over Time?</em></h1>
+    <p>Braces payment comparison calculator</p>
+  </header>
+
+  <div class="card">
+    <div class="card-title">Treatment Costs</div>
+    <div class="field">
+      <label>Braces Cost</label>
+      <div class="input-wrap has-prefix">
+        <span class="prefix">$</span>
+        <input type="number" id="braces" value="6400" oninput="calc()">
+      </div>
+    </div>
+    <div class="field">
+      <label>Tooth Extraction</label>
+      <div class="input-wrap has-prefix">
+        <span class="prefix">$</span>
+        <input type="number" id="extraction" value="900" oninput="calc()">
+      </div>
+    </div>
+    <div class="field">
+      <label>Upfront Discount</label>
+      <div class="input-wrap has-suffix">
+        <input type="number" id="discount" value="10" oninput="calc()">
+        <span class="suffix">%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Payment Plan</div>
+    <div class="field">
+      <label>Treatment Months</label>
+      <div class="input-wrap has-suffix">
+        <input type="number" id="months" value="32" oninput="calc()">
+        <span class="suffix">mo</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Annual Interest Rate (APR)</label>
+      <div class="input-wrap has-suffix">
+        <input type="number" id="rate" value="0" step="0.1" oninput="calc()" placeholder="0 = interest-free">
+        <span class="suffix">%</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Down Payment (optional)</label>
+      <div class="input-wrap has-prefix">
+        <span class="prefix">$</span>
+        <input type="number" id="down" value="0" oninput="calc()">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Cost Breakdown</div>
+    <div id="breakdown"></div>
+    <div class="results" id="results"></div>
+    <div id="verdict"></div>
+  </div>
+
+  <p class="note">Interest is calculated as simple monthly interest on the outstanding balance.<br>Ask your orthodontist if they offer 0% financing — many do!</p>
+</div>
+
+<script>
+function fmt(n) {
+  return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function calc() {
+  const braces = parseFloat(document.getElementById('braces').value) || 0;
+  const extraction = parseFloat(document.getElementById('extraction').value) || 0;
+  const discountPct = parseFloat(document.getElementById('discount').value) || 0;
+  const months = parseInt(document.getElementById('months').value) || 1;
+  const apr = parseFloat(document.getElementById('rate').value) || 0;
+  const down = parseFloat(document.getElementById('down').value) || 0;
+
+  const total = braces + extraction;
+  const discountAmt = total * (discountPct / 100);
+  const upfrontTotal = total - discountAmt;
+
+  // Monthly payment with simple interest
+  const monthlyRate = apr / 100 / 12;
+  const financed = total - down;
+  let monthlyPayment, totalPaid, totalInterest;
+
+  if (monthlyRate === 0) {
+    monthlyPayment = financed / months;
+    totalPaid = financed + down;
+    totalInterest = 0;
+  } else {
+    // Standard amortization
+    monthlyPayment = financed * (monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+    totalPaid = monthlyPayment * months + down;
+    totalInterest = totalPaid - total;
+  }
+
+  const savings = totalPaid - upfrontTotal;
+  const upfrontSaves = savings > 0;
+
+  document.getElementById('breakdown').innerHTML = `
+    <div class="row-total"><span class="label">Total before discount</span><span class="val">${fmt(total)}</span></div>
+    <div class="row-total"><span class="label">10% upfront discount</span><span class="val" style="color:var(--accent2)">−${fmt(discountAmt)}</span></div>
+    <div class="row-total"><span class="label">Pay-over-time interest</span><span class="val" style="color:${totalInterest > 0 ? 'var(--accent)' : 'var(--muted)'}">+${fmt(totalInterest)}</span></div>
+  `;
+
+  document.getElementById('results').innerHTML = `
+    <div class="result-card upfront">
+      <div class="rc-label">Pay Upfront</div>
+      <div class="rc-amount">${fmt(upfrontTotal)}</div>
+      <div class="rc-sub">One payment today<br>${discountPct}% discount applied</div>
+    </div>
+    <div class="result-card monthly">
+      <div class="rc-label">Pay Over Time</div>
+      <div class="rc-amount">${fmt(monthlyPayment)}<span style="font-size:1rem">/mo</span></div>
+      <div class="rc-sub">Total: ${fmt(totalPaid)}<br>${months} months${down > 0 ? ' + ' + fmt(down) + ' down' : ''}</div>
+    </div>
+  `;
+
+  let verdictHTML = '';
+  if (upfrontSaves) {
+    verdictHTML = `
+      <div class="verdict">
+        <div class="verdict-icon">💰</div>
+        <div class="verdict-text">
+          <strong>Upfront saves more money</strong>
+          Paying upfront is cheaper by ${fmt(savings)} overall. But since your friend prefers not to part with a lump sum, paying over time may still be worth the extra cost for the peace of mind — especially if the rate is low or 0%.
+          <span class="savings-badge">Could save ${fmt(savings)}</span>
+        </div>
+      </div>`;
+  } else {
+    verdictHTML = `
+      <div class="verdict">
+        <div class="verdict-icon">📅</div>
+        <div class="verdict-text">
+          <strong>Payments are equal or better</strong>
+          With ${apr === 0 ? 'no interest' : 'this rate'}, paying over time costs ${fmt(Math.abs(savings))} ${savings < 0 ? 'less' : 'the same'} — so there's no financial penalty for spreading it out. Your friend can keep their cash and still come out ahead.
+        </div>
+      </div>`;
+  }
+
+  if (apr === 0) {
+    verdictHTML += `<div class="monthly-detail">💡 Tip: Enter an interest rate above to see how it affects total cost.</div>`;
+  }
+
+  document.getElementById('verdict').innerHTML = verdictHTML;
+}
+
+calc();
+</script>
+</body>
+</html>
